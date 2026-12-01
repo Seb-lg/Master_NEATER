@@ -239,7 +239,14 @@ bool NEATERNeuralNetwork::mutationInterZones(std::pair<Zones, int> fromZone, std
 		to = zones[toZone.second]->selectRandomNode();
 	}
 
-	createConnection(from, to);
+	if (!from || !to)
+		return false;
+	for (auto &elem : from->connectionTo)
+		if (elem->to == to)
+			return false;
+
+	std::uniform_real_distribution<> weight(-WEIGHT, WEIGHT);
+	createConnection(from, to)->weight = weight(gen);
 	return true;
 }
 

@@ -101,7 +101,8 @@ void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent1, con
 	for (auto const &elem: parent1->_nodes)
 		this->_nodes.emplace(elem.first, createNoIDNode(elem.first));
 	for (auto const &elem: parent2->_nodes)
-		this->_nodes.try_emplace(elem.first, createNoIDNode(elem.first));
+		if (this->_nodes.find(elem.first) == this->_nodes.end())
+			createNoIDNode(elem.first);
 	for (auto const &elem: parent1->_connections) {
 		this->_connections.emplace(elem.first, createNoIDConnection(elem.second->ID, this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID]));
 		this->_connections[elem.first]->status = elem.second->status;
@@ -220,6 +221,9 @@ std::shared_ptr<Node> NeuralNetwork::createNode(float activated) {
 }
 
 std::shared_ptr<Node> NeuralNetwork::createNoIDNode(int id) {
+	auto existing = this->_nodes.find(id);
+	if (existing != this->_nodes.end())
+		return existing->second;
 	auto tmp = std::make_shared<Node>(id, 0.0f);
 	this->_nodes.emplace(id, tmp);
 	return tmp;
@@ -230,7 +234,9 @@ std::shared_ptr<Node> NeuralNetwork::createNode(std::shared_ptr<Connection> &toS
 
 	std::shared_ptr<Node> newNode;
 	for (int i = 0; i < innovationNodes.size(); ++i) {
-		if (innovationNodes[i].first == toSplit->from->ID && innovationNodes[i].second == toSplit->to->ID) {
+		/// skip an innovation this network already has (same connection split twice)
+		if (innovationNodes[i].first == toSplit->from->ID && innovationNodes[i].second == toSplit->to->ID
+		    && this->_nodes.find(i + MAX_SIZE_INPUT) == this->_nodes.end()) {
 			newNode = createNoIDNode(i + MAX_SIZE_INPUT);
 			break;
 		}
@@ -276,6 +282,10 @@ std::shared_ptr<Connection> NeuralNetwork::createConnection(std::shared_ptr<Node
 
 std::shared_ptr<Connection>
 NeuralNetwork::createNoIDConnection(int id, std::shared_ptr<Node> from, std::shared_ptr<Node> to) {
+	/// never wire a second copy of a gene the network already has
+	auto existing = this->_connections.find(id);
+	if (existing != this->_connections.end())
+		return existing->second;
 	auto tmp = std::make_shared<Connection>(id);
 	this->_connections.emplace(id, tmp);
 
