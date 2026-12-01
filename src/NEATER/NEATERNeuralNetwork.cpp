@@ -13,12 +13,12 @@ NEATERNeuralNetwork::NEATERNeuralNetwork(ioTable input, ioTable output, size_t b
 	zones.reserve(input.size() + 1);
 	for (size_t i = 0; i < input.size(); ++i) {
 		zones.emplace_back(std::make_shared<Zone>(i));
-		zones.back()->nodes.emplace(inputs.size() + output.size() + i, createNoIDNode(inputs.size() + output.size() + i));
+		zones.back()->nodes.emplace(inputs.size() + outputs.size() + i, createNoIDNode(inputs.size() + outputs.size() + i));
 	}
 	zones.emplace_back(std::make_shared<Zone>(-1));
-	zones.back()->nodes.emplace(inputs.size() + output.size() + input.size(), createNoIDNode(inputs.size() + output.size() + input.size()));
+	zones.back()->nodes.emplace(inputs.size() + outputs.size() + input.size(), createNoIDNode(inputs.size() + outputs.size() + input.size()));
 	for (size_t i = 0; i < input.size(); ++i) {
-		createConnection(zones[i]->nodes.begin()->second, zones[3]->nodes.begin()->second)->weight = weight(gen);
+		createConnection(zones[i]->nodes.begin()->second, zones.back()->nodes.begin()->second)->weight = weight(gen);
 	}
 
 	_inCloseness.resize(input.size());
@@ -32,7 +32,7 @@ NEATERNeuralNetwork::NEATERNeuralNetwork(ioTable input, ioTable output, size_t b
 	for (int i = 0; i < output.size(); ++i) {
 		_outCloseness[i].reserve(output[i].size());
 		for (auto &elem : output[i]) {
-			_outCloseness[i].emplace_back(_nodes[this->inputs.size() + BIAS + elem]);
+			_outCloseness[i].emplace_back(_nodes[this->inputs.size() + elem]);
 		}
 	}
 }
