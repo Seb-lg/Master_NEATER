@@ -6,7 +6,7 @@
 #include <list>
 #include "Zone.hpp"
 
-Zone::Zone(int inputZone):inputZone(inputZone), rd(), gen(rd()) {
+Zone::Zone(int inputZone):inputZone(inputZone), gen(randomGenerator()) {
 
 }
 

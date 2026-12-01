@@ -27,6 +27,5 @@ public:
     std::map<int, std::shared_ptr<Node>> nodes;
     std::map<int, std::shared_ptr<Connection>> connections;
 
-    std::random_device rd;
-    std::mt19937 gen;
+    std::mt19937 &gen;
 };

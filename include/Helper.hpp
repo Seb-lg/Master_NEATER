@@ -6,6 +6,14 @@
 #define MASTER_NEATER_HELPER_HPP
 
 #include <math.h>
+#include <random>
+
+/// One generator per thread, shared by every network and zone. Holding a std::random_device
+/// and a std::mt19937 (~5 KB each) in every object cost tens of MB with 2000 networks.
+inline std::mt19937 &randomGenerator() {
+	thread_local std::mt19937 gen(std::random_device{}());
+	return gen;
+}
 
 #define ERROR(x) (std::string("\033[31m") + x + "\033[39m")
 #define WARNING(x) (std::string("\033[33m") + x + "\033[39m")
