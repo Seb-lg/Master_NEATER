@@ -163,25 +163,24 @@ void NeuralNetwork::mutationConnection() {
 	std::shared_ptr<Node> a;
 	std::shared_ptr<Node> b;
 	std::uniform_int_distribution<> size(0, _nodes.size() - 1);
-	while (true) {
+	/// bounded number of tries: a fully connected network used to loop forever here
+	bool found = false;
+	for (int i = 0; i < MUT_CONNECTION_TRIES && !found; ++i) {
 		int tmp = size(gen);
 		a = std::next(_nodes.begin(), tmp)->second;
 		tmp = size(gen);
 		b = std::next(_nodes.begin(), tmp)->second;
-		while (a == b or std::find(inputs.begin(), inputs.end(), b) != inputs.end() or std::find(outputs.begin(), outputs.end(), a) != outputs.end() or willItLoop(a, b)) {
-			tmp = size(gen);
-			b = std::next(_nodes.begin(), tmp)->second;
-			tmp = size(gen);
-			a = std::next(_nodes.begin(), tmp)->second;
-		}
+		if (a == b or std::find(inputs.begin(), inputs.end(), b) != inputs.end() or std::find(outputs.begin(), outputs.end(), a) != outputs.end() or willItLoop(a, b))
+			continue;
 
 		bool exist = false;
 		for (auto const &elem: a->connectionTo)
 			if (elem->to == b)
 				exist = true;
-		if (a != b && !exist)
-			break;
+		found = !exist;
 	}
+	if (!found)
+		return;
 	std::uniform_real_distribution<float> weight(-WEIGHT, WEIGHT);
 	auto newConnection = createConnection(a, b);
 	newConnection->weight = weight(gen);
@@ -192,7 +191,8 @@ void NeuralNetwork::mutationConnectionStatus() {
 		return;
 	std::uniform_int_distribution<> size(0, _connections.size() - 1);
 	int tmp = size(gen);
-	std::next(_connections.begin(), tmp)->second->status = false;
+	auto &connection = std::next(_connections.begin(), tmp)->second;
+	connection->status = !connection->status;
 }
 
 void NeuralNetwork::mutationWeight() {
@@ -250,8 +250,9 @@ std::shared_ptr<Node> NeuralNetwork::createNode(std::shared_ptr<Connection> &toS
 	auto connec1 = createConnection(toSplit->from, newNode);
 	auto connec2 = createConnection(newNode, toSplit->to);
 
-	connec1->weight = toSplit->weight;
-	connec2->weight = toSplit->weight = 1.0f;
+	/// NEAT: the incoming link gets 1 and the outgoing one the old weight, so the output is unchanged at first
+	connec1->weight = 1.0f;
+	connec2->weight = toSplit->weight;
 	toSplit->status = false;
 
 	return newNode;

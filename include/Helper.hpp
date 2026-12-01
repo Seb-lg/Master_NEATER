@@ -44,6 +44,8 @@ inline std::mt19937 &randomGenerator() {
 #define MUT_WEIGHT_VALUE 0.3f
 #define MUT_TOTAL_WEIGHT_VALUE 0.05f
 
+#define MUT_CONNECTION_TRIES 100
+
 
 
 #define GRID_SIZE 25

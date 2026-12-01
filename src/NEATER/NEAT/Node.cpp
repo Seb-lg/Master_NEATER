@@ -5,7 +5,7 @@
 #include "Node.hpp"
 #include "include/Helper.hpp"
 
-Node::Node(size_t ID, float activated) : ID(ID), activated(activated), dontActivate(false) {
+Node::Node(size_t ID, float activated) : ID(ID), dontActivate(false), activated(activated), value(0.0f) {
 
 }
 
