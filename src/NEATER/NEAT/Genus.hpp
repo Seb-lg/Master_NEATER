@@ -29,7 +29,7 @@ public:
 	std::shared_ptr<Graphical> graphic;
 	std::random_device rd;
 	std::mt19937 gen;
-	std::uniform_int_distribution<ulong> seedGen;
+	std::uniform_int_distribution<unsigned long> seedGen;
 	int epoch;
 };
 

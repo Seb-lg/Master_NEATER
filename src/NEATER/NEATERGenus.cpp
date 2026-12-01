@@ -2,7 +2,9 @@
 // Created by seb on 20/07/2020.
 //
 
+#include <chrono>
 #include <climits>
+#include <thread>
 #include <include/Helper.hpp>
 #include <src/SnakeWrapper.hpp>
 #include <include/NEATERHelper.hpp>
@@ -18,7 +20,7 @@ maximumPopulation(maximumPopulation), rd(), gen(rd()), seedGen(0, ULONG_MAX), ep
 }
 
 void NEATERGenus::update() {
-	ulong seed = seedGen(gen);
+	unsigned long seed = seedGen(gen);
 
 	for (auto &specie : species)
 		specie->update(seed);

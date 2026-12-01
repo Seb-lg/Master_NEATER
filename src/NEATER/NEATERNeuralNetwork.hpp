@@ -14,7 +14,7 @@ public:
     NEATERNeuralNetwork() = delete;
     NEATERNeuralNetwork(ioTable input, ioTable output, size_t brainCycle);
 
-    void update();
+    void update() override;
     void crossover(std::shared_ptr<NEATERNeuralNetwork>);
 
     void mutation() override;

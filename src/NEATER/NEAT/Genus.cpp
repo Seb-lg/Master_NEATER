@@ -3,7 +3,9 @@
 //
 
 #include <include/Helper.hpp>
+#include <chrono>
 #include <climits>
+#include <thread>
 #include "Genus.hpp"
 #include "src/SnakeWrapper.hpp"
 
@@ -18,7 +20,7 @@ Genus::Genus(int inputSize, int outputSize, int maximumSpecies, int maximumPopul
 }
 
 void Genus::update() {
-	ulong seed = seedGen(gen);
+	unsigned long seed = seedGen(gen);
 
 	for (auto &specie : species)
 		specie->update(seed);

@@ -14,10 +14,7 @@ NEATERSpecie::NEATERSpecie(ioTable input, ioTable output, size_t brainCycle) : a
 		population.emplace_back(std::make_shared<NEATERNeuralNetwork>(input, output, brainCycle));
 		population[i]->createRandomConnections();
 	}
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> dis(0, 255);
-	color = sf::Color(dis(gen), dis(gen), dis(gen));
+	color = randomColor();
 }
 
 NEATERSpecie::NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann, ioTable input, ioTable output, size_t brainCycle, int deadline) : annValue(0), averageFitness(ann->fitness), highestFitness(ann->fitness), deadline(deadline), input(input), output(output), brainCycle(brainCycle) {
@@ -26,13 +23,10 @@ NEATERSpecie::NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann, ioTable inp
 		population.emplace_back(std::make_shared<NEATERNeuralNetwork>(input, output, brainCycle));
 		population[i]->crossover(ann);
 	}
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> dis(0, 255);
-	color = sf::Color(dis(gen), dis(gen), dis(gen));
+	color = randomColor();
 }
 
-void NEATERSpecie::update(ulong seed) {
+void NEATERSpecie::update(unsigned long seed) {
 
 	std::vector<std::thread> workers;
 	for (int i = 0; i < population.size(); ++i) {

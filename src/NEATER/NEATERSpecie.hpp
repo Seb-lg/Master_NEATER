@@ -12,7 +12,7 @@ public:
     NEATERSpecie(ioTable input, ioTable output, size_t brainCycle);
     NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann, ioTable input, ioTable output, size_t brainCycle, int deadline);
 
-    void update(ulong seed);
+    void update(unsigned long seed);
     void crossover();
     void mutate();
     void sort();
@@ -21,7 +21,7 @@ public:
     std::vector<std::shared_ptr<NEATERNeuralNetwork>> population;
     float annValue;
 
-    sf::Color color;
+    Color color;
     float averageFitness;
 
     float highestFitness;

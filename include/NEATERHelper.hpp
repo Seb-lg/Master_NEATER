@@ -7,8 +7,9 @@
 #include <src/NEATER/MutationTypes.hpp>
 #include <list>
 
-extern std::list<MutationType> globalMutations;
-extern int lastGeneration;
+/// inline (C++17): defined once for the whole program, so the library and the tests link without Main.cpp
+inline std::list<MutationType> globalMutations;
+inline int lastGeneration = 0;
 
 #define USE_PREVMUTATION 0.7f
 #define NB_MUT_USE 1500

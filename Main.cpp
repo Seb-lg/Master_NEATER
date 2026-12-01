@@ -5,12 +5,10 @@
 
 #include <src/NEATER/NEATERGenus.hpp>
 #include <src/NEATER/NEAT/Genus.hpp>
+#include <include/NEATERHelper.hpp>
 
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "EndlessLoop"
-
-std::list<MutationType> globalMutations;
-int lastGeneration = 0;
 
 int main(int ac, char **av) {
 	ioTable in, out;
@@ -54,10 +52,12 @@ int main(int ac, char **av) {
 	globalMutations.emplace_back(mutation);
 
 
-	NEATERGenus genus(in, out, 20, 20, 2000, false);
-//	Genus genus(24, 4, 20, 2000, false);
-
+	/// usage: Master_NEATER [epochs] [graphics]  (the window needs a build with NEATER_GRAPHICS=ON)
 	int maxEpoch = (ac > 1 ? std::stoi(av[1]) : 100);
+	bool graphical = (ac > 2 && std::string(av[2]) == "graphics");
+
+	NEATERGenus genus(in, out, 20, 20, 2000, graphical);
+//	Genus genus(24, 4, 20, 2000, graphical);
 
 	std::cout << "-, " << std::flush;
 	while (genus.epoch < maxEpoch) {

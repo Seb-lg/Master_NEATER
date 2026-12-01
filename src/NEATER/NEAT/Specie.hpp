@@ -9,7 +9,7 @@
 #include <vector>
 #include <thread>
 #include <algorithm>
-#include <SFML/Graphics/Color.hpp>
+#include <include/Color.hpp>
 #include "NeuralNetwork.hpp"
 
 class Specie {
@@ -17,7 +17,7 @@ public:
 	Specie(int input, int output);
 	Specie(std::shared_ptr<NeuralNetwork> ann, int deadline);
 
-	void update(ulong seed);
+	void update(unsigned long seed);
 	void crossover();
 	void mutate();
 	void sort();
@@ -26,7 +26,7 @@ public:
 	std::vector<std::shared_ptr<NeuralNetwork>> population;
 	float annValue;
 
-	sf::Color color;
+	Color color;
 	float averageFitness;
 
 	float highestFitness;

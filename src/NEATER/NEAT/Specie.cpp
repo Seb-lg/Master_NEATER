@@ -11,10 +11,7 @@ Specie::Specie(int input, int output) : annValue(0), averageFitness(0), highestF
 	population.reserve(SPECIE_SIZE);
 	for (int i = 0; i < SPECIE_SIZE; ++i)
 		population.emplace_back(std::make_shared<NeuralNetwork>(input, output));
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> dis(0, 255);
-	color = sf::Color(dis(gen), dis(gen), dis(gen));
+	color = randomColor();
 }
 
 Specie::Specie(std::shared_ptr<NeuralNetwork> ann, int deadline) : annValue(0), averageFitness(ann->fitness), highestFitness(ann->fitness), deadline(deadline) {
@@ -24,13 +21,10 @@ Specie::Specie(std::shared_ptr<NeuralNetwork> ann, int deadline) : annValue(0), 
 			std::make_shared<NeuralNetwork>(ann->inputs.size() - BIAS, ann->outputs.size()));
 		population[i]->crossover(ann);
 	}
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> dis(0, 255);
-	color = sf::Color(dis(gen), dis(gen), dis(gen));
+	color = randomColor();
 }
 
-void Specie::update(ulong seed) {
+void Specie::update(unsigned long seed) {
 
 	std::vector<std::thread> workers;
 	for (int i = 0; i < population.size(); ++i) {

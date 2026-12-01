@@ -12,7 +12,7 @@
 
 class SnakeWrapper {
 public:
-	SnakeWrapper(int width, int height, ulong seed, bool graph = false);
+	SnakeWrapper(int width, int height, unsigned long seed, bool graph = false);
 
 	std::vector<float> const &getData();
 
@@ -30,7 +30,7 @@ public:
 	int height;
 	bool graph;
 	float fitness;
-	ulong seed;
+	unsigned long seed;
 	int food;
 	int size;
 

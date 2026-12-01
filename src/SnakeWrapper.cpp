@@ -5,7 +5,7 @@
 #include <include/Helper.hpp>
 #include "SnakeWrapper.hpp"
 
-SnakeWrapper::SnakeWrapper(int width, int height, ulong seed, bool graph) : map(width * height, ' '), width(width),
+SnakeWrapper::SnakeWrapper(int width, int height, unsigned long seed, bool graph) : map(width * height, ' '), width(width),
 									    height(height), graph(graph), fitness(1),
 									    seed(seed), changedDirection(false) {
 	out.resize(8 * 3, 0.0f);
