@@ -72,6 +72,7 @@ void NEATERSpecie::update(ulong seed) {
 			auto it = std::next(globalMutations.begin(), elem->mutationIterator);
 			if (it->deltaFitness != -1)
 				it->deltaFitness = elem->fitness - it->deltaFitness;
+			elem->mutationIterator = -1;
 		}
 	}
 }

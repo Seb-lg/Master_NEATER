@@ -63,13 +63,10 @@ void NEATERGenus::update() {
 		}
 	}
 
-	globalMutations.remove(MutationType());
-	int size = 0;
-	for (auto &elem: globalMutations) {
-		++size;
-	}
+	globalMutations.remove_if([](MutationType const &elem) { return elem.deltaFitness < 2.0f; });
+	int size = globalMutations.size();
 	if (size > NB_MUT_USE) {
-		globalMutations.erase(globalMutations.begin(), std::next(globalMutations.begin(), size - 1  - NB_MUT_USE));
+		globalMutations.erase(globalMutations.begin(), std::next(globalMutations.begin(), size - NB_MUT_USE));
 		size = NB_MUT_USE;
 	}
 	lastGeneration = size;

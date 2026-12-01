@@ -93,6 +93,7 @@ void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent) {
 	for (auto const &elem: parent->outputs)
 		outputs.emplace_back(this->_nodes[elem->ID]);
 
+	fitness = parent->fitness;
 	toProcess.clear();
 }
 

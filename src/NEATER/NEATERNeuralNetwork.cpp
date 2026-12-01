@@ -69,6 +69,7 @@ void NEATERNeuralNetwork::crossover(std::shared_ptr<NEATERNeuralNetwork> parent)
 	}
 
 	brainCycle = parent->brainCycle;
+	mutationIterator = -1;
 
 	_inCloseness.clear();
 	_inCloseness.resize(parent->_inCloseness.size());
@@ -92,25 +93,40 @@ void NEATERNeuralNetwork::mutation() {
 	std::uniform_int_distribution<> dis(0, 4);
 	std::uniform_real_distribution<float> prct(0.0, 1.0);
 
+	/// Roulette over the mutations kept from the previous generations (the first lastGeneration
+	/// entries, the ones added during this generation come after them)
+	const MutationType *previous = nullptr;
 	if (prct(gen) < USE_PREVMUTATION && lastGeneration != 0) {
 		int nb = (NB_MUT_USE == -1 ? lastGeneration : (NB_MUT_USE > lastGeneration ? lastGeneration : NB_MUT_USE));
-		auto it = std::next(globalMutations.begin(), nb);
-		std::vector<MutationType> all(nb);
+		std::vector<const MutationType *> all;
+		all.reserve(nb);
 		float totalFitness = 0;
 
-		for (int i = 0; i < nb; ++i, it--) {
+		auto it = globalMutations.begin();
+		for (int i = 0; i < nb && it != globalMutations.end(); ++i, ++it) {
 			if (it->deltaFitness > THRESHOLD_HISTO) {
-				all.emplace_back(*it);
+				all.emplace_back(&*it);
 				totalFitness += it->deltaFitness;
 			}
 		}
 
-		std::uniform_real_distribution<float> selection(0.0, totalFitness);
-		float selected = selection(gen);
-		for (float search = 0.f; search + it->deltaFitness > selected; ++it, selected += it->deltaFitness);
+		if (!all.empty()) {
+			std::uniform_real_distribution<float> selection(0.0, totalFitness);
+			float selected = selection(gen);
+			float search = 0.f;
+			previous = all.back();
+			for (auto const &elem : all) {
+				search += elem->deltaFitness;
+				if (search >= selected) {
+					previous = elem;
+					break;
+				}
+			}
+		}
+	}
 
-		execMutation(*it);
-
+	if (previous) {
+		execMutation(*previous);
 	} else {
 		std::uniform_int_distribution<> selec(0, zones.size() - 1);
 		std::uniform_int_distribution<> type(0, 1);
@@ -179,10 +195,7 @@ void NEATERNeuralNetwork::execMutation(const MutationType &mut) {
 			mutationSuccess = false;
 			std::cout << ERROR("Mutation Type Undefined") << ": NEATERNeuralNetwork::execMutation" << std::endl;
 	}
-	int size = 0;
-	for (auto &elem : globalMutations)
-		size++;
-	mutationIterator = size;
+	mutationIterator = globalMutations.size();
 	globalMutations.emplace_back(mut);
 	globalMutations.back().deltaFitness = (mutationSuccess ? fitness : -1);
 }
