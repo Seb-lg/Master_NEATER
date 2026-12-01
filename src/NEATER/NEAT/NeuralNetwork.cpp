@@ -7,8 +7,12 @@
 #include "NeuralNetwork.hpp"
 #include "include/Helper.hpp"
 
-NeuralNetwork::NeuralNetwork(size_t input, size_t output) : fitness(0), rd(), gen(rd()) {
+NeuralNetwork::NeuralNetwork(size_t input, size_t output) : fitness(0), gen(randomGenerator()) {
 	initInOut(input, output);
+}
+
+NeuralNetwork::~NeuralNetwork() {
+	clearGraph();
 }
 
 void NeuralNetwork::initInOut(size_t input, size_t output) {
@@ -71,10 +75,9 @@ std::vector<float> NeuralNetwork::getOutput() {
 }
 
 void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent) {
-	this->_nodes.clear();
+	clearGraph();
 	for (auto const &elem: parent->_nodes)
 		this->_nodes.emplace(elem.first, createNoIDNode(elem.first));
-	this->_connections.clear();
 	for (auto const &elem: parent->_connections) {
 		this->_connections.emplace(elem.first, createNoIDConnection(elem.second->ID, this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID]));
 		this->_connections[elem.first]->status = elem.second->status;
@@ -94,12 +97,11 @@ void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent) {
 }
 
 void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent1, const std::shared_ptr<NeuralNetwork> &parent2) {
-	this->_nodes.clear();
+	clearGraph();
 	for (auto const &elem: parent1->_nodes)
 		this->_nodes.emplace(elem.first, createNoIDNode(elem.first));
 	for (auto const &elem: parent2->_nodes)
 		this->_nodes.try_emplace(elem.first, createNoIDNode(elem.first));
-	this->_connections.clear();
 	for (auto const &elem: parent1->_connections) {
 		this->_connections.emplace(elem.first, createNoIDConnection(elem.second->ID, this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID]));
 		this->_connections[elem.first]->status = elem.second->status;
@@ -325,4 +327,18 @@ bool NeuralNetwork::willItLoop(std::shared_ptr<Node> &from, std::shared_ptr<Node
 	return false;
 }
 
-
+/// Node and Connection point to each other with shared_ptr, so a graph is a reference cycle
+/// that never frees itself: the links have to be cut by hand before dropping the maps.
+void NeuralNetwork::clearGraph() {
+	for (auto &elem : _nodes) {
+		elem.second->connectionFrom.clear();
+		elem.second->connectionTo.clear();
+	}
+	for (auto &elem : _connections) {
+		elem.second->from.reset();
+		elem.second->to.reset();
+	}
+	_nodes.clear();
+	_connections.clear();
+	toProcess.clear();
+}

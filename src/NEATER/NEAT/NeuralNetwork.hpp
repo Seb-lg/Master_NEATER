@@ -25,6 +25,7 @@ class NeuralNetwork {
 public:
 	NeuralNetwork() = delete;
 	NeuralNetwork(size_t input, size_t output);
+	virtual ~NeuralNetwork();
 
 	void initInOut(size_t input, size_t output);
 
@@ -51,6 +52,7 @@ public:
 	float evaluateCloseness(const std::shared_ptr<NeuralNetwork> &ann);
 
     /// Tools
+	void clearGraph();
     bool  willItLoop(std::shared_ptr<Node> &from, std::shared_ptr<Node> &to);
 
 public:
@@ -64,8 +66,7 @@ public:
 	std::map<int, std::shared_ptr<Node>> _nodes;
 	std::map<int, std::shared_ptr<Connection>> _connections;
 
-	std::random_device rd;
-	std::mt19937 gen;
+	std::mt19937 &gen;
 };
 
 
