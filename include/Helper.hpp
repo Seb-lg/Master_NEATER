@@ -22,6 +22,8 @@ inline std::mt19937 &randomGenerator() {
 #define ACTIVATION(x) ((1 / (1 + exp(-2 * x))) * 2 - 1)
 
 #define THRESHOLD 2.8f
+#define COMPAT_GENES 1.0f
+#define COMPAT_WEIGHT 0.4f
 
 #define BIAS 0
 #define WEIGHT 5.f

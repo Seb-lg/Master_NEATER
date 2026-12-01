@@ -299,25 +299,25 @@ NeuralNetwork::createNoIDConnection(int id, std::shared_ptr<Node> from, std::sha
 	return tmp;
 }
 
+/// NEAT compatibility distance: COMPAT_GENES * (disjoint + excess) / N + COMPAT_WEIGHT * mean weight
+/// difference of the matching genes (the mean of all weights let opposite differences cancel out)
 float NeuralNetwork::evaluateCloseness(const std::shared_ptr<NeuralNetwork> &ann) {
-	int N = (ann->_connections.size() > this->_connections.size() ? ann.get() : this)->_connections.size();
+	int N = std::max(std::max(ann->_connections.size(), this->_connections.size()), (size_t)1);
 	int diff = 0;
-	float moyThis = 0;
-	float moyAnn = 0;
+	int matching = 0;
+	float weightDiff = 0;
 
 	for (auto const &elem : this->_connections) {
-		if (ann->_connections.find(elem.first) == ann->_connections.end())
+		auto match = ann->_connections.find(elem.first);
+		if (match == ann->_connections.end()) {
 			diff++;
-		moyThis += elem.second->weight;
+		} else {
+			matching++;
+			weightDiff += std::abs(elem.second->weight - match->second->weight);
+		}
 	}
-	for (auto const &elem : ann->_connections) {
-		if (this->_connections.find(elem.first) == this->_connections.end())
-			diff++;
-		moyAnn += elem.second->weight;
-	}
-	moyThis = moyThis / (float) N;
-	moyAnn = moyAnn / (float) N;
-	return ((float) diff / (float) N + abs(moyThis - moyAnn));
+	diff += ann->_connections.size() - matching;
+	return (COMPAT_GENES * (float) diff / (float) N + COMPAT_WEIGHT * (matching ? weightDiff / (float) matching : 0.0f));
 }
 
 bool NeuralNetwork::willItLoop(std::shared_ptr<Node> &from, std::shared_ptr<Node> &to) {
