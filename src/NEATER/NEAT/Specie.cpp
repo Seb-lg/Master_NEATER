@@ -2,11 +2,12 @@
 // Created by seb on 07/06/2020.
 //
 
+#include <limits>
 #include <include/Helper.hpp>
 #include "Specie.hpp"
 #include "src/SnakeWrapper.hpp"
 
-Specie::Specie(int input, int output) : deadline(2) {
+Specie::Specie(int input, int output) : annValue(0), averageFitness(0), highestFitness(std::numeric_limits<float>::lowest()), deadline(2) {
 	population.reserve(SPECIE_SIZE);
 	for (int i = 0; i < SPECIE_SIZE; ++i)
 		population.emplace_back(std::make_shared<NeuralNetwork>(input, output));
@@ -16,7 +17,7 @@ Specie::Specie(int input, int output) : deadline(2) {
 	color = sf::Color(dis(gen), dis(gen), dis(gen));
 }
 
-Specie::Specie(std::shared_ptr<NeuralNetwork> ann) {
+Specie::Specie(std::shared_ptr<NeuralNetwork> ann, int deadline) : annValue(0), averageFitness(ann->fitness), highestFitness(ann->fitness), deadline(deadline) {
 	population.reserve(SPECIE_SIZE);
 	for (int i = 0; i < SPECIE_SIZE; ++i) {
 		population.emplace_back(

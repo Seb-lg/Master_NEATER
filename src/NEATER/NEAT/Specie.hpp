@@ -15,7 +15,7 @@
 class Specie {
 public:
 	Specie(int input, int output);
-	explicit Specie(std::shared_ptr<NeuralNetwork> ann);
+	Specie(std::shared_ptr<NeuralNetwork> ann, int deadline);
 
 	void update(ulong seed);
 	void crossover();

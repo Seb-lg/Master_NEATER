@@ -10,7 +10,7 @@
 class NEATERSpecie {
 public:
     NEATERSpecie(ioTable input, ioTable output, size_t brainCycle);
-    explicit NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann);
+    NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann, ioTable input, ioTable output, size_t brainCycle, int deadline);
 
     void update(ulong seed);
     void crossover();

@@ -2,12 +2,13 @@
 // Created by seb on 19/07/2020.
 //
 
+#include <limits>
 #include <include/Helper.hpp>
 #include <src/SnakeWrapper.hpp>
 #include <include/NEATERHelper.hpp>
 #include "NEATERSpecie.hpp"
 
-NEATERSpecie::NEATERSpecie(ioTable input, ioTable output, size_t brainCycle) : deadline(2), input(input), output(output), brainCycle(brainCycle) {
+NEATERSpecie::NEATERSpecie(ioTable input, ioTable output, size_t brainCycle) : annValue(0), averageFitness(0), highestFitness(std::numeric_limits<float>::lowest()), deadline(2), input(input), output(output), brainCycle(brainCycle) {
 	population.reserve(SPECIE_SIZE);
 	for (int i = 0; i < SPECIE_SIZE; ++i) {
 		population.emplace_back(std::make_shared<NEATERNeuralNetwork>(input, output, brainCycle));
@@ -19,7 +20,7 @@ NEATERSpecie::NEATERSpecie(ioTable input, ioTable output, size_t brainCycle) : d
 	color = sf::Color(dis(gen), dis(gen), dis(gen));
 }
 
-NEATERSpecie::NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann) {
+NEATERSpecie::NEATERSpecie(std::shared_ptr<NEATERNeuralNetwork> ann, ioTable input, ioTable output, size_t brainCycle, int deadline) : annValue(0), averageFitness(ann->fitness), highestFitness(ann->fitness), deadline(deadline), input(input), output(output), brainCycle(brainCycle) {
 	population.reserve(SPECIE_SIZE);
 	for (int i = 0; i < SPECIE_SIZE; ++i) {
 		population.emplace_back(std::make_shared<NEATERNeuralNetwork>(input, output, brainCycle));

@@ -79,7 +79,7 @@ void NEATERGenus::update() {
 void NEATERGenus::speciesUpdate() {
 	/// Kill species weak species
 	for (auto &elem : species) {
-		if (elem->deadline <= this->epoch) {
+		if (elem->deadline <= this->epoch && species.size() > 1) {
 			species.erase(std::find(species.begin(), species.end(), elem));
 			break;
 		}
@@ -106,7 +106,7 @@ void NEATERGenus::speciesUpdate() {
 					}
 				}
 				if (!specieFound && species.size() < maximumSpecies) {
-					species.emplace_back(std::make_shared<NEATERSpecie>(elem));
+					species.emplace_back(std::make_shared<NEATERSpecie>(elem, input, output, brainCycle, epoch + SPECIE_DEADLINE));
 					specie->population.erase(
 						std::find(specie->population.begin(), specie->population.end(), elem));
 					goto beforeloop;
@@ -115,11 +115,20 @@ void NEATERGenus::speciesUpdate() {
 		}
 	}
 
+	/// Remove species left empty by the speciation
+	species.erase(std::remove_if(species.begin(), species.end(),
+				     [](auto const &elem) { return elem->population.empty(); }), species.end());
+
 	/// Update Species global fitness
 	float totalAverageFitness = 0.0f;
+	float minAverageFitness = species[0]->averageFitness;
 	for (auto &elem : species) {
 		totalAverageFitness += elem->averageFitness;
+		minAverageFitness = std::min(minAverageFitness, elem->averageFitness);
 	}
+	/// Population shares must be positive: shift them when a fitness is negative
+	float shift = (minAverageFitness < 0 ? -minAverageFitness : 0.0f);
+	float totalShare = totalAverageFitness + shift * species.size();
 
 	/// Update Species global fitness
 	for (auto &elem : species) {
@@ -136,13 +145,14 @@ void NEATERGenus::speciesUpdate() {
 
 	/// Update Specie Size
 	for (auto &specie : species) {
-		int newSize = maximumPopulation * (specie->averageFitness / totalAverageFitness);
+		int newSize = (totalShare > 0 ? maximumPopulation * ((specie->averageFitness + shift) / totalShare) : maximumPopulation / species.size());
+		newSize = std::max(newSize, 1);
 
 		if (newSize > specie->population.size()) {
 			for (int i = specie->population.size(); i < newSize; ++i) {
 				specie->population.emplace_back(std::make_shared<NEATERNeuralNetwork>(input, output, brainCycle));
 			}
-		} else if (newSize != 0) {
+		} else {
 			specie->population.resize(newSize);
 		}
 	}
