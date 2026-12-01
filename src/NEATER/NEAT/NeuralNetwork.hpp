@@ -17,8 +17,9 @@
 #include "src/NEATER/Zone.hpp"
 #include "IOANN.hpp"
 
-static std::vector<std::pair<int, int>> innovationNodes;
-static std::vector<std::pair<int, int>> innovationConnection;
+/// inline (C++17): one list for the whole program, static gave each .cpp its own copy
+inline std::vector<std::pair<int, int>> innovationNodes;
+inline std::vector<std::pair<int, int>> innovationConnection;
 
 
 class NeuralNetwork {

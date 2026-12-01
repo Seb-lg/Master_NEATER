@@ -26,7 +26,7 @@ std::shared_ptr<Node> Zone::selectRandomNode() {
 }
 
 std::shared_ptr<Connection> Zone::selectRandomConnection() {
-	std::uniform_int_distribution distribution(0, (int)connections.size());
+	std::uniform_int_distribution distribution(0, (int)connections.size() - 1);
 	return std::next(connections.begin(), distribution(gen))->second;
 }
 

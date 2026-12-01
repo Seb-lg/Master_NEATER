@@ -57,8 +57,10 @@ int main(int ac, char **av) {
 	NEATERGenus genus(in, out, 20, 20, 2000, false);
 //	Genus genus(24, 4, 20, 2000, false);
 
+	int maxEpoch = (ac > 1 ? std::stoi(av[1]) : 100);
+
 	std::cout << "-, " << std::flush;
-	while (genus.epoch < 100) {
+	while (genus.epoch < maxEpoch) {
 		genus.update();
 		genus.speciesUpdate();
 	}
