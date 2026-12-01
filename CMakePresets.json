@@ -1,0 +1,69 @@
+{
+	"version": 6,
+	"cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+	"configurePresets": [
+		{
+			"name": "clang-base",
+			"hidden": true,
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/build/${presetName}",
+			"environment": {
+				"PATH": "/opt/homebrew/opt/llvm/bin:/usr/local/opt/llvm/bin:$penv{PATH}"
+			},
+			"cacheVariables": {
+				"CMAKE_CXX_COMPILER": "clang++",
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+			}
+		},
+		{
+			"name": "clang-debug",
+			"displayName": "clang, Debug",
+			"inherits": "clang-base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+		},
+		{
+			"name": "clang-release",
+			"displayName": "clang, Release",
+			"inherits": "clang-base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+		},
+		{
+			"name": "clang-graphics",
+			"displayName": "clang, Release, SFML 3 window",
+			"inherits": "clang-base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "NEATER_GRAPHICS": "ON" }
+		},
+		{
+			"name": "coverage",
+			"displayName": "clang, LLVM source-based coverage",
+			"inherits": "clang-base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "NEATER_COVERAGE": "ON" }
+		},
+		{
+			"name": "sanitize",
+			"displayName": "clang, ASan + UBSan",
+			"inherits": "clang-base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "NEATER_SANITIZE": "ON" }
+		}
+	],
+	"buildPresets": [
+		{ "name": "clang-debug", "configurePreset": "clang-debug" },
+		{ "name": "clang-release", "configurePreset": "clang-release" },
+		{ "name": "clang-graphics", "configurePreset": "clang-graphics" },
+		{ "name": "coverage", "configurePreset": "coverage", "targets": ["coverage"] },
+		{ "name": "sanitize", "configurePreset": "sanitize" }
+	],
+	"testPresets": [
+		{
+			"name": "clang-debug",
+			"configurePreset": "clang-debug",
+			"output": { "outputOnFailure": true }
+		},
+		{
+			"name": "sanitize",
+			"configurePreset": "sanitize",
+			"output": { "outputOnFailure": true },
+			"environment": { "UBSAN_OPTIONS": "print_stacktrace=1" }
+		}
+	]
+}
