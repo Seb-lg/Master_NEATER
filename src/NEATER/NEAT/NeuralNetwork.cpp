@@ -353,3 +353,14 @@ void NeuralNetwork::clearGraph() {
 	_connections.clear();
 	toProcess.clear();
 }
+
+/// Each episode starts from a neutral network: no pending node, no activation left from the last game
+void NeuralNetwork::resetState() {
+	toProcess.clear();
+	for (auto &elem : _nodes) {
+		elem.second->value = 0.0f;
+		elem.second->activated = 0.0f;
+	}
+	for (size_t i = inputs.size() - BIAS; i < inputs.size(); ++i)
+		inputs[i]->activated = 1.0f;
+}

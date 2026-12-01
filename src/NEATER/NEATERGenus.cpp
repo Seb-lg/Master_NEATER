@@ -38,8 +38,10 @@ void NEATERGenus::update() {
 		std::vector<SnakeWrapper> ale(species.size(), SnakeWrapper(GRID_SIZE, GRID_SIZE, seed));
 
 
-		for (auto &specie : species)
+		for (auto &specie : species) {
+			specie->population[0]->resetState();
 			specie->population[0]->fitness = -1;
+		}
 
 		while (finished != species.size()) {
 			finished = 0;

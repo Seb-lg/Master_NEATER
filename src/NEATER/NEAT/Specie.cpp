@@ -45,6 +45,7 @@ void Specie::update(ulong seed) {
 		auto process = population[i];
 		workers.emplace_back([process, seed]() {
 		    SnakeWrapper ale(GRID_SIZE, GRID_SIZE, seed, false);
+		    process->resetState();
 		    process->fitness = -1;
 		    while (process->fitness == -1) {
 			    auto data = ale.getData();

@@ -53,6 +53,7 @@ public:
 
     /// Tools
 	void clearGraph();
+	void resetState();
     bool  willItLoop(std::shared_ptr<Node> &from, std::shared_ptr<Node> &to);
 
 public:
