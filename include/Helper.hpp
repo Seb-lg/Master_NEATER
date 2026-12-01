@@ -29,6 +29,7 @@ inline std::mt19937 &randomGenerator() {
 #define ELITE 1.f
 #define SPECIE_DEADLINE 15
 #define CROSSOVER_RATE 0.3f
+#define CROSSOVER_DISABLED 0.75f
 
 
 /// MUTATION RATES

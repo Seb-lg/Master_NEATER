@@ -97,35 +97,36 @@ void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent) {
 	toProcess.clear();
 }
 
+/// NEAT crossover: matching genes come from either parent at random, disjoint and excess genes
+/// from the fitter one (so the child keeps the fitter topology and never gets a loop)
 void NeuralNetwork::crossover(const std::shared_ptr<NeuralNetwork> &parent1, const std::shared_ptr<NeuralNetwork> &parent2) {
+	auto const &fitter = (parent2->fitness > parent1->fitness ? parent2 : parent1);
+	auto const &other = (parent2->fitness > parent1->fitness ? parent1 : parent2);
+	std::uniform_real_distribution<float> prct(0.0, 1.0);
+
 	clearGraph();
-	for (auto const &elem: parent1->_nodes)
-		this->_nodes.emplace(elem.first, createNoIDNode(elem.first));
-	for (auto const &elem: parent2->_nodes)
-		if (this->_nodes.find(elem.first) == this->_nodes.end())
-			createNoIDNode(elem.first);
-	for (auto const &elem: parent1->_connections) {
-		this->_connections.emplace(elem.first, createNoIDConnection(elem.second->ID, this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID]));
-		this->_connections[elem.first]->status = elem.second->status;
-		this->_connections[elem.first]->weight = elem.second->weight;
-	}
-	for (auto const &elem: parent2->_connections) {
-		if (!willItLoop(this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID])) {
-			this->_connections.try_emplace(elem.first, createNoIDConnection(elem.second->ID, this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID]));
-			this->_connections[elem.first]->status = (this->_connections[elem.first]->status ? elem.second->status : false);
-			this->_connections[elem.first]->weight = elem.second->weight;
-		}
+	for (auto const &elem: fitter->_nodes)
+		createNoIDNode(elem.first);
+	for (auto const &elem: fitter->_connections) {
+		auto match = other->_connections.find(elem.first);
+		bool matching = match != other->_connections.end();
+		auto connection = createNoIDConnection(elem.second->ID, this->_nodes[elem.second->from->ID], this->_nodes[elem.second->to->ID]);
+		connection->weight = (matching && prct(gen) < 0.5f ? match->second->weight : elem.second->weight);
+		connection->status = elem.second->status;
+		if (matching && (!elem.second->status || !match->second->status))
+			connection->status = prct(gen) >= CROSSOVER_DISABLED;
 	}
 
 	this->inputs.clear();
-	for (auto const &elem: parent1->inputs) {
+	for (auto const &elem: fitter->inputs) {
 		inputs.emplace_back(this->_nodes[elem->ID]);
 		this->_nodes[elem->ID]->dontActivate = true;
 	}
 	this->outputs.clear();
-	for (auto const &elem: parent1->outputs)
+	for (auto const &elem: fitter->outputs)
 		outputs.emplace_back(this->_nodes[elem->ID]);
 
+	fitness = fitter->fitness;
 	toProcess.clear();
 }
 
