@@ -10,7 +10,7 @@ SnakeWrapper::SnakeWrapper(int width, int height, ulong seed, bool graph) : map(
 									    seed(seed), changedDirection(false) {
 	out.resize(8 * 3, 0.0f);
 	gen.seed(seed);
-	dis = std::uniform_int_distribution<int>(0, width * height);
+	dis = std::uniform_int_distribution<int>(0, width * height - 1);
 
 	int tmp = dis(gen);
 	tmp = (tmp <= 2 ? 2 : (tmp > width * height - 3 ? tmp - 3 : tmp));
@@ -56,13 +56,15 @@ float SnakeWrapper::sendAction(std::vector<float> inputs) {
 	}
 
 	--food;
-	if (map[x + y * width] == 'A') {
+	/// bounds first: map[x + y * width] is out of the grid (or on the next row) otherwise
+	bool outside = y >= height || y < 0 || x >= width || x < 0;
+	if (!outside && map[x + y * width] == 'A') {
 		snake.emplace_back(-1);
 		food += FOOD_REWARD;
 		food = (food > FOOD_MAX ? FOOD_MAX : food);
 		newApple();
 		++size;
-	} else if (map[x + y * width] == 'S' || y >= height || y < 0 || x >= width || x < 0 || food < 0) {
+	} else if (outside || map[x + y * width] == 'S' || food < 0) {
 		return (changedDirection? size + log(fitness/100) : 0);
 		if(size < 10) {
 			fitness = floor(fitness * fitness) * pow(2,size);
