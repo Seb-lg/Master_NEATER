@@ -134,20 +134,20 @@ void NeuralNetwork::mutation() {
 	std::uniform_real_distribution<float> prct(0.0, 1.0);
 
 	for (int i = 0; i < MUT_NODE; ++i) {
-		if (prct(gen) > MUT_NODE_VALUE)
+		if (prct(gen) < MUT_NODE_VALUE)
 			mutationNode();
 	}
 	for (int i = 0; i < MUT_CONNECTION; ++i)
-		if (prct(gen) > MUT_CONNECTION_VALUE)
+		if (prct(gen) < MUT_CONNECTION_VALUE)
 			mutationConnection();
 	for (int i = 0; i < MUT_CONNECTION_STATUS; ++i)
-		if (prct(gen) > MUT_CONNECTION_STATUS_VALUE)
+		if (prct(gen) < MUT_CONNECTION_STATUS_VALUE)
 			mutationConnectionStatus();
 	for (int i = 0; i < MUT_WEIGHT; ++i)
-		if (prct(gen) > MUT_WEIGHT_VALUE)
+		if (prct(gen) < MUT_WEIGHT_VALUE)
 			mutationWeight();
 	for (int i = 0; i < MUT_TOTAL_WEIGHT; ++i)
-		if (prct(gen) > MUT_TOTAL_WEIGHT_VALUE)
+		if (prct(gen) < MUT_TOTAL_WEIGHT_VALUE)
 			mutationTotalWeight();
 }
 
